@@ -1,0 +1,6 @@
+models:
+  - name: dim_date
+    description: Calendar, one row per day.
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]

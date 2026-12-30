@@ -1,0 +1,12 @@
+tpch:
+  target: dw
+  outputs:
+    dw:
+      type: postgres
+      host: "{{ env_var('DW_HOST') }}"
+      port: "{{ env_var('DW_PORT') | as_number }}"
+      user: postgres
+      password: "{{ env_var('DW_PASSWORD') }}"
+      dbname: dw
+      schema: dwh
+      threads: 4

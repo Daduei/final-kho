@@ -1,0 +1,9 @@
+name: tpch
+profile: tpch
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  tpch:
+    +materialized: table

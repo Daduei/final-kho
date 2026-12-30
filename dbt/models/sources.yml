@@ -1,0 +1,12 @@
+sources:
+  - name: staging
+    description: TPC-H tables as dlt copied them from the source database.
+    tables:
+      - name: region
+      - name: nation
+      - name: customer
+      - name: supplier
+      - name: part
+      - name: partsupp
+      - name: orders
+      - name: lineitem

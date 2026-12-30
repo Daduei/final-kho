@@ -1,0 +1,42 @@
+models:
+  - name: fact_sales
+    description: Sales, one row per order line.
+    columns:
+      - name: order_key
+        data_tests: [not_null]
+      - name: line_number
+        data_tests: [not_null]
+      - name: customer_key
+        data_tests: [not_null]
+      - name: supplier_key
+        data_tests: [not_null]
+      - name: part_key
+        data_tests: [not_null]
+      - name: order_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: ship_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: commit_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: receipt_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: return_flag
+        data_tests:
+          - accepted_values:
+              arguments: {values: [A, N, R]}
+      - name: quantity
+        data_tests: [not_null, positive]
+      - name: gross_amount
+        data_tests: [not_null, positive]
