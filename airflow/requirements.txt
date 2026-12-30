@@ -1,0 +1,4 @@
+dlt[postgres,sql-database]==1.34.0
+pyarrow==27.0.0
+dbt-core==1.12.8
+dbt-postgres==1.11.0
