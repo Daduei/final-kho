@@ -1,0 +1,6 @@
+models:
+  - name: dim_customer
+    description: Customers with their nation and region.
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]

@@ -1,0 +1,6 @@
+models:
+  - name: dim_part
+    description: Parts (products).
+    columns:
+      - name: part_key
+        data_tests: [unique, not_null]

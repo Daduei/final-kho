@@ -7,11 +7,20 @@ models:
       - name: line_number
         data_tests: [not_null]
       - name: customer_key
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_customer'), field: customer_key}
       - name: supplier_key
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_supplier'), field: supplier_key}
       - name: part_key
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_part'), field: part_key}
       - name: order_date
         data_tests:
           - not_null
