@@ -27,6 +27,7 @@ services:
       - "127.0.0.1:15436:5432"
     volumes:
       - dw-db:/var/lib/postgresql
+      - ./dw-db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       test: pg_isready -h 127.0.0.1 -U postgres -d dw
       interval: 5s
@@ -79,8 +80,46 @@ services:
       interval: 5s
       retries: 60
 
+  metabase-db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: metabase
+      POSTGRES_PASSWORD: metabase
+    volumes:
+      - metabase-db:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U metabase
+      interval: 5s
+      retries: 60
+
+  metabase:
+    image: metabase/metabase:v0.64.3.1
+    environment:
+      # Metabase's own settings and dashboards, not the warehouse.
+      MB_DB_TYPE: postgres
+      MB_DB_HOST: metabase-db
+      MB_DB_PORT: 5432
+      MB_DB_DBNAME: metabase
+      MB_DB_USER: metabase
+      MB_DB_PASS: metabase
+      MB_LOAD_SAMPLE_CONTENT: "false"
+      MB_ANON_TRACKING_ENABLED: "false"
+      # Without a limit Java may take a quarter of the machine's RAM.
+      JAVA_OPTS: -Xmx1g
+    ports:
+      # Set METABASE_BIND in .env to this machine's Tailscale IP to open Metabase to the group.
+      - "${METABASE_BIND:-127.0.0.1}:3001:3000"
+    depends_on:
+      metabase-db:
+        condition: service_healthy
+    healthcheck:
+      test: curl -sf http://localhost:3000/api/health
+      interval: 5s
+      retries: 60
+
 volumes:
   tpch-db:
   dw-db:
   airflow-db:
   airflow-home:
+  metabase-db:
