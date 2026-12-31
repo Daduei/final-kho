@@ -4,6 +4,7 @@ select
     extract(year from d)::int as year,
     extract(quarter from d)::int as quarter,
     extract(month from d)::int as month,
+    extract(week from d)::int as iso_week,
     to_char(d, 'FMMonth') as month_name,
     extract(day from d)::int as day,
     extract(isodow from d)::int as day_of_week,
