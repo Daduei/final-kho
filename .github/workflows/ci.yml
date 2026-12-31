@@ -1,0 +1,22 @@
+name: ci
+on: pull_request
+permissions:
+  contents: read
+
+jobs:
+  # main only takes pull requests that pass this job, and Airflow deploys whatever is on main.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TPCH_SCALE: 0.01
+      DEPLOY_REPO: ${{ github.event.pull_request.head.repo.clone_url }}
+      DEPLOY_REF: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build images
+        run: docker compose build tpch-db airflow
+      - name: Start an empty warehouse and a small source
+        run: docker compose up -d --wait tpch-db dw-db airflow-db
+      - name: Run the DAG from this pull request
+        run: docker compose run --rm -e _AIRFLOW_DB_MIGRATE=true airflow dags test tpch_elt
