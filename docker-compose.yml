@@ -64,6 +64,10 @@ services:
       DW_PORT: 5432
       DW_PASSWORD: 123456
       RUNTIME__DLTHUB_TELEMETRY: "false"
+      # Set both in .env to get a Telegram message when a task fails. Empty means no messages.
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      AIRFLOW_URL: http://${AIRFLOW_BIND:-127.0.0.1}:8082
     ports:
       # Set AIRFLOW_BIND in .env to this machine's Tailscale IP to open Airflow to the group.
       - "${AIRFLOW_BIND:-127.0.0.1}:8082:8080"
