@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 123456
       POSTGRES_DB: tpch
-      TPCH_SCALE: 1
+      TPCH_SCALE: ${TPCH_SCALE:-1}
     ports:
       - "127.0.0.1:15435:5432"
     volumes:
@@ -51,6 +51,11 @@ services:
     environment:
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-db/airflow
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      # Airflow deploys itself by following main on GitHub. A run keeps the commit it started with.
+      AIRFLOW__DAG_PROCESSOR__DAG_BUNDLE_CONFIG_LIST: |
+        [{"name": "github", "classpath": "airflow.providers.git.bundles.git.GitDagBundle", "kwargs": {
+          "repo_url": "${DEPLOY_REPO:-https://github.com/Daduei/final-kho.git}",
+          "tracking_ref": "${DEPLOY_REF:-main}", "subdir": "airflow/dags", "refresh_interval": 30}}]
       AIRFLOW__USAGE_DATA_COLLECTION__ENABLED: "false"
       # name:role. Passwords are generated on first start and kept in the airflow-home volume.
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: admin:admin,nhom:viewer
@@ -58,20 +63,12 @@ services:
       DW_HOST: dw-db
       DW_PORT: 5432
       DW_PASSWORD: 123456
-      DBT_PROJECT_DIR: /opt/airflow/dbt
-      DBT_PROFILES_DIR: /opt/airflow/dbt
-      # The project is mounted read-only, so dbt writes its output elsewhere.
-      DBT_TARGET_PATH: /tmp/dbt/target
-      DBT_LOG_PATH: /tmp/dbt/logs
       RUNTIME__DLTHUB_TELEMETRY: "false"
     ports:
       # Set AIRFLOW_BIND in .env to this machine's Tailscale IP to open Airflow to the group.
       - "${AIRFLOW_BIND:-127.0.0.1}:8082:8080"
     volumes:
       - airflow-home:/opt/airflow
-      - ./airflow/dags:/opt/airflow/dags:ro
-      - ./ingest:/opt/airflow/ingest:ro
-      - ./dbt:/opt/airflow/dbt:ro
     depends_on:
       airflow-db:
         condition: service_healthy
