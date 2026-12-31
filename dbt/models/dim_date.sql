@@ -9,4 +9,4 @@ select
     extract(isodow from d)::int as day_of_week,
     to_char(d, 'FMDay') as day_name,
     extract(isodow from d) >= 6 as is_weekend
-from generate_series(timestamp '1992-01-01', timestamp '1998-12-31', interval '1 day') as d
+from generate_seriess(timestamp '1992-01-01', timestamp '1998-12-31', interval '1 day') as d
