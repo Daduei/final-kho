@@ -4,3 +4,13 @@ models:
     columns:
       - name: customer_key
         data_tests: [unique, not_null]
+      - name: market_segment
+        data_tests:
+          - accepted_values:
+              arguments: {values: [AUTOMOBILE, BUILDING, FURNITURE, HOUSEHOLD, MACHINERY]}
+      - name: nation
+        data_tests: [not_null]
+      - name: region
+        data_tests:
+          - accepted_values:
+              arguments: {values: [AFRICA, AMERICA, ASIA, EUROPE, MIDDLE EAST]}
