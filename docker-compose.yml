@@ -21,10 +21,13 @@ services:
     image: postgres:18
     shm_size: 256mb
     environment:
-      POSTGRES_PASSWORD: 123456
+      # Only used when the volume is empty. An existing warehouse also needs "alter role".
+      POSTGRES_PASSWORD: ${DW_PASSWORD:-123456}
       POSTGRES_DB: dw
     ports:
-      - "127.0.0.1:15436:5432"
+      # Set DW_BIND in .env to this machine's Tailscale IP when Metabase runs on another machine.
+      # Change both public default passwords first: docs/metabase-on-another-machine.md.
+      - "${DW_BIND:-127.0.0.1}:15436:5432"
     volumes:
       - dw-db:/var/lib/postgresql
       - ./dw-db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -62,7 +65,7 @@ services:
       SOURCE_URL: postgresql+psycopg2://postgres:123456@tpch-db:5432/tpch
       DW_HOST: dw-db
       DW_PORT: 5432
-      DW_PASSWORD: 123456
+      DW_PASSWORD: ${DW_PASSWORD:-123456}
       RUNTIME__DLTHUB_TELEMETRY: "false"
       # Set both in .env to get a Telegram message when a task fails. Empty means no messages.
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
